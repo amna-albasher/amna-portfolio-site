@@ -68,7 +68,7 @@ const jsonLd = {
 >
   <Nav />
   <main class="py-16">
-    <div class="mx-auto max-w-5xl px-6 lg:px-10">
+    <div class:list={["mx-auto px-6 lg:px-10", isMerchantGuard ? "max-w-6xl" : "max-w-5xl"]}>
       <a href="/blog" class="text-sm font-semibold text-pink">&larr; Back to Blog</a>
 
       {post.data.comingSoon && (
