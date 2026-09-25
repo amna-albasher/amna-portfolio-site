@@ -1,0 +1,237 @@
+---
+title: "Building MerchantGuard: An End-to-End MLOps System for Churn Prediction"
+description: "How I built MerchantGuard, an end-to-end MLOps churn prediction system using MLflow, FastAPI, Docker, Kubernetes, Prometheus, Grafana and Evidently."
+pubDate: 2026-09-25
+accent: "#2563EB"
+comingSoon: false
+coverIcon: "layers"
+coverImage: "/images/merchantguard-card.png"
+coverImageAlt: "MerchantGuard retention workspace showing merchant risk signals"
+categories: ["MLOps", "Kubernetes", "MLflow", "FastAPI"]
+---
+I built **MerchantGuard** because I wanted to go beyond training a machine learning model and actually understand what happens around the model in a real MLOps workflow.
+
+The idea was to build a churn prediction system for a SaaS company. The model identifies merchants who are likely to churn within the next three months so a customer success team can take action early.
+
+But the main focus of this project was not only the prediction model.
+
+I wanted to build the full flow around it: training, experiment tracking, model versioning, API serving, Docker, Kubernetes, monitoring, drift detection, retraining and CI/CD.
+
+## The Problem
+
+From the business side, the goal is simple:
+
+**Which merchants are at risk of leaving?**
+
+From the engineering side, there are many more questions.
+
+How do I track different model versions? How do I know which one should be in production? How do I expose the model to an application? What happens if the data changes? And if I retrain the model, should the new version automatically replace the current one?
+
+Those questions became the main focus of MerchantGuard.
+
+## Building the Dataset and Model
+
+I generated a dataset representing activity from **2,000 merchants**.
+
+The features included things such as:
+
+- annual contract value
+- weekly logins
+- feature adoption
+- support tickets
+- support sentiment
+- plan tier
+- product release events
+
+The target was whether the merchant would churn within the next three months.
+
+For the first model, I used **Logistic Regression** with a preprocessing pipeline for the numerical and categorical features.
+
+I also added **MLflow** from the beginning so that every training run could be tracked instead of just saving models locally.
+
+That gave me one place to compare experiments, metrics and model versions.
+
+## When a Very Good Model Is Actually a Warning
+
+One of the more useful parts of this project happened when the first models looked almost too good.
+
+An early version reached a PR-AUC above **0.99**.
+
+At first that looks great, but for this type of problem it was suspicious.
+
+So instead of accepting the number, I went back to the validation setup and made it more realistic.
+
+After changing the validation approach, the model achieved:
+
+- **PR-AUC:** 0.7066
+- **ROC-AUC:** 0.8636
+- **Precision:** 0.5920
+- **Recall:** 0.6717
+- **Top 10% churn capture:** 0.5976
+
+This version became the **champion model** in MLflow.
+
+<figure className="not-prose my-10">
+  <img src="/images/mlflow-model-registry.png" alt="MLflow model registry showing the validated champion and newer candidate versions" className="w-full rounded-2xl border border-line" loading="lazy" />
+  <figcaption className="mt-2 text-sm text-ink-soft">The MLflow registry keeps the validated champion separate from later candidates.</figcaption>
+</figure>
+
+That was probably one of the most useful lessons from the project: a very high metric does not always mean you built a great model. Sometimes it means you need to check your pipeline again.
+
+## Serving the Model with FastAPI
+
+Once I had a champion model, I built a **FastAPI** service around it.
+
+The API includes endpoints for health checks and predictions, and the health endpoint also shows which MLflow model version is currently being served.
+
+I tested the API using different merchant profiles.
+
+For example, one high-risk merchant returned a churn probability of around **94%**, while a low-risk merchant returned around **3%**.
+
+At this point the model was no longer something that only worked inside a training script. Another application could call it through an API.
+
+<figure className="not-prose my-10">
+  <img src="/images/merchantguard-app-dashboard.png" alt="MerchantGuard dashboard with merchant risk queue and account assessment" className="w-full rounded-2xl border border-line" loading="lazy" />
+  <figcaption className="mt-2 text-sm text-ink-soft">The retention workspace uses the served model to review merchant risk signals.</figcaption>
+</figure>
+
+## Docker and Kubernetes
+
+The next step was containerising the API with **Docker** and deploying it to **Kubernetes**.
+
+The basic flow became:
+
+**Client → Kubernetes Service → FastAPI → Champion Model**
+
+I also tested the deployed service through Kubernetes port forwarding and confirmed that the health endpoint was serving the correct champion model.
+
+This was important because I wanted the project to feel closer to a real deployment rather than stopping at a local FastAPI application.
+
+## Adding Monitoring
+
+Once the service was running, I wanted visibility into what it was actually doing.
+
+I added **Prometheus** to collect API metrics and **Grafana** to visualise them.
+
+<figure className="not-prose my-10">
+  <img src="/images/grafana-monitoring-dashboard.png" alt="Grafana dashboard displaying MerchantGuard API traffic and latency" className="w-full rounded-2xl border border-line" loading="lazy" />
+  <figcaption className="mt-2 text-sm text-ink-soft">Grafana shows service traffic, errors and latency.</figcaption>
+</figure>
+
+The monitoring includes things such as:
+
+- request count
+- API latency
+- requests currently being processed
+- endpoint behaviour
+
+This also helped me understand an important difference in MLOps.
+
+There is **system monitoring**, where I care about things like uptime and latency.
+
+Then there is **model monitoring**, where I care about the data and whether the model is still behaving as expected.
+
+A healthy API does not automatically mean the model behind it is still useful.
+
+## Simulating Data Drift
+
+To test that second part, I created a drifted version of the dataset.
+
+For example, the average `logins_per_week` changed from around **11.7 to 22.4**.
+
+I used **Evidently** to compare the new data with the reference data and generate a drift report.
+
+<figure className="not-prose my-10">
+  <img src="/images/evidently-drift-detected.png" alt="Evidently report showing drift in MerchantGuard merchant data" className="w-full rounded-2xl border border-line" loading="lazy" />
+  <figcaption className="mt-2 text-sm text-ink-soft">The Evidently report identifies changes in the simulated merchant data.</figcaption>
+</figure>
+
+This was a good way to simulate what can happen in production when user behaviour changes over time.
+
+A model may still be online and responding normally, while the data entering it is becoming very different from the data it was originally trained on.
+
+## Retraining Does Not Mean Deploying
+
+After introducing the drift, I retrained the model.
+
+The new candidate performed much worse, with a ROC-AUC of around **0.49**.
+
+The important part was what happened next.
+
+I did **not** replace the champion model.
+
+The new model stayed as a candidate while the existing version remained the champion.
+
+<figure className="not-prose my-10">
+  <img src="/images/automatic-retraining.png" alt="MerchantGuard automated retraining output and candidate model evaluation" className="w-full rounded-2xl border border-line" loading="lazy" />
+  <figcaption className="mt-2 text-sm text-ink-soft">Retraining registers a candidate for evaluation before promotion.</figcaption>
+</figure>
+
+So instead of:
+
+**New data → Retrain → Deploy**
+
+I wanted the workflow to be:
+
+**New data → Retrain → Evaluate → Compare → Promote only if it passes**
+
+That is a much safer way to automate model retraining.
+
+Automation should make the process faster, but it should not automatically push a worse model into production.
+
+## CI/CD
+
+I also created a CI workflow for the project.
+
+The pipeline runs through:
+
+**Checkout → Python setup → Dependencies → Data generation → Training → Validation → Champion export → Tests**
+
+I added automated tests for the API, including:
+
+- health checks
+- high-risk predictions
+- low-risk predictions
+- invalid requests
+- dashboard availability
+
+The full test suite passed successfully.
+
+<figure className="not-prose my-10">
+  <img src="/images/github-actions-success.png" alt="Successful MerchantGuard GitHub Actions workflow" className="w-full rounded-2xl border border-line" loading="lazy" />
+  <figcaption className="mt-2 text-sm text-ink-soft">The GitHub Actions run completed the automated checks successfully.</figcaption>
+</figure>
+
+This means changes to the project can be checked automatically instead of relying on me to manually run every part of the system.
+
+## What I Learned
+
+The biggest thing I learned from MerchantGuard is that the model itself is only one part of an ML system.
+
+The interesting engineering work happens around it.
+
+I had to think about:
+
+- reproducible training
+- model versions
+- validation
+- deployment
+- APIs
+- containers
+- Kubernetes
+- monitoring
+- drift
+- retraining
+- automated testing
+
+And one of the most useful lessons was that not every newly trained model should be promoted.
+
+A simpler model inside a reliable system can be much more useful than a highly accurate model that cannot be monitored, reproduced or safely updated.
+
+## What’s Next
+
+MerchantGuard is currently running as a complete local MLOps environment using Docker and Kubernetes.
+
+The next step is to take the same ideas further into a cloud environment and improve the automation around model evaluation, promotion and monitoring.
+
+This project gave me a much better understanding of what it actually takes to move from **training a model** to **operating an ML system**.

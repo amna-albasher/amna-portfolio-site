@@ -17,7 +17,7 @@ const personJsonLd = {
   "@type": "Person",
   name: "Amna Albasher",
   jobTitle: "Cloud DevOps & MLOps Engineer",
-  url: "https://amnaalbasher.com",
+  url: new URL("/", Astro.site).toString(),
   address: {
     "@type": "PostalAddress",
     addressLocality: "Dubai",

@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://amnaalbasher.com',
+  site: 'https://amna-portfolio-site.vercel.app',
   output: 'static',
   integrations: [sitemap(), mdx()],
   devToolbar: { enabled: false },

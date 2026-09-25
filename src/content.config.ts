@@ -56,6 +56,8 @@ const blog = defineCollection({
     comingSoon: z.boolean().default(true),
     coverIcon: z.enum(["layers", "fork", "route", "search"]),
     coverVariant: z.enum(["gradient", "terminal"]).default("gradient"),
+    coverImage: z.string().optional(),
+    coverImageAlt: z.string().optional(),
     terminalCommand: z.string().optional(),
     terminalLines: z.array(z.string()).optional(),
     categories: z.array(z.string()),
