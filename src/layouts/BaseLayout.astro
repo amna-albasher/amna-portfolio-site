@@ -9,7 +9,8 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const { title, description, path = "/", jsonLd } = Astro.props;
+const { title, description, path = "/", ogImage = "/images/merchantguard-card.png", jsonLd } = Astro.props;
+const ogImageURL = new URL(ogImage, Astro.site);
 const canonicalURL = new URL(path, Astro.site);
 
 const personJsonLd = {
@@ -47,9 +48,11 @@ const ldBlocks = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={ogImageURL} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
