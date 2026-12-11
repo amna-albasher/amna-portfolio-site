@@ -8,7 +8,7 @@
 - Microsoft certifications: 3 — AZ-104 (Azure Administrator), AZ-305 (Azure Solutions Architect Expert), and MLOps Associate
 - Hands-on projects: 9+
 - Years of hands-on experience: 5+
-- Portfolio: https://amna-portfolio-site.vercel.app/
+- Portfolio: https://www.amnaalbasher.com/
 
 ## What she does
 
@@ -29,6 +29,6 @@ Teams that need Azure cloud infrastructure, Kubernetes platform engineering, Git
 
 ## Links
 
-- Portfolio: https://amna-portfolio-site.vercel.app/
+- Portfolio: https://www.amnaalbasher.com/
 - LinkedIn: https://www.linkedin.com/in/amna-albasher-5139181aa/
 - GitHub: https://github.com/amna-albasher
