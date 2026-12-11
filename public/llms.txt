@@ -1,0 +1,34 @@
+# Amna Albasher — Cloud DevOps & MLOps Engineer
+
+> Amna Albasher is a Cloud DevOps & MLOps Engineer based in Dubai / the UAE. She builds secure, automated Azure cloud infrastructure and CI/CD pipelines that take machine learning models from development to production. She is available for opportunities and open to full-time roles and contract engagements.
+
+## Key facts
+
+- Location: Dubai / the UAE
+- Microsoft certifications: 3 — AZ-104 (Azure Administrator), AZ-305 (Azure Solutions Architect Expert), and MLOps Associate
+- Hands-on projects: 9+
+- Years of hands-on experience: 5+
+- Portfolio: https://amna-portfolio-site.vercel.app/
+
+## What she does
+
+- Cloud Infrastructure & IaC: Azure infrastructure with Terraform and Bicep
+- Kubernetes & Containers: Kubernetes and AKS for containerized applications
+- CI/CD & DevSecOps: pipelines with automated testing, security checks, and deployments
+- MLOps & Model Deployment: deploying ML models and connecting development, deployment, and monitoring
+- Monitoring & Cloud Operations: monitoring and visibility for cloud resources and applications
+- AI-Assisted Automation: automating routine cloud and DevOps tasks
+
+## Skills
+
+Terraform, Bicep, Azure Resource Manager, Docker, Kubernetes, AKS, Helm, GitHub Actions, Azure DevOps, ArgoCD, Azure Key Vault, Trivy, SonarQube, IAM, Prometheus, Grafana, Azure Monitor, Python, FastAPI, SQL, Azure Machine Learning
+
+## Best fit
+
+Teams that need Azure cloud infrastructure, Kubernetes platform engineering, GitOps-driven CI/CD, infrastructure as code, or MLOps pipelines that take models from training to a monitored production endpoint.
+
+## Links
+
+- Portfolio: https://amna-portfolio-site.vercel.app/
+- LinkedIn: https://www.linkedin.com/in/amna-albasher-5139181aa/
+- GitHub: https://github.com/amna-albasher
