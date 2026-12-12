@@ -1,0 +1,48 @@
+---
+const localSteps = [
+  "Fictional PDF / image upload",
+  "File checks + PyMuPDF / Tesseract OCR",
+  "Local Qwen extraction + Pydantic schema",
+  "Customer ID check + human review",
+  "SQLite records + FTS5 + local embeddings",
+  "Search + demo compliance review in Streamlit",
+];
+
+const proposedSteps = [
+  "Entra ID + Azure App Service review app",
+  "Blob Storage + Azure AI Document Intelligence",
+  "Azure OpenAI + schema validation",
+  "Human review + audit trail",
+  "Azure SQL + Azure AI Search",
+  "Rules service + reviewer decision",
+];
+---
+
+<div class="mt-5 space-y-6">
+  <figure class="m-0 rounded-2xl border border-line bg-white p-4 sm:p-6">
+    <figcaption class="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-pink">Implemented local architecture</figcaption>
+    <ol class="grid gap-3 sm:grid-cols-3">
+      {localSteps.map((step, index) => (
+        <li class="flex min-h-20 items-center gap-3 rounded-xl border border-line bg-[#faf9fd] p-3 text-sm font-semibold text-ink">
+          <span class="shrink-0 text-xs font-bold text-pink">{String(index + 1).padStart(2, "0")}</span>
+          <span>{step}</span>
+        </li>
+      ))}
+    </ol>
+    <p class="mt-4 text-sm leading-relaxed text-ink-soft"><span class="hidden sm:inline">Flow reads left to right, then down. </span><span class="sm:hidden">Flow reads top to bottom. </span>Keyword and semantic results can be combined with reciprocal rank fusion. An ambiguous ID is held for review before a document is linked to a customer.</p>
+  </figure>
+
+  <figure class="m-0 rounded-2xl border border-line bg-white p-4 sm:p-6">
+    <figcaption class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-pink">Proposed enterprise Azure architecture</figcaption>
+    <p class="mb-4 text-sm leading-relaxed text-ink-soft">Design proposal only. These Azure services are not part of the implemented local application.</p>
+    <ol class="grid gap-3 sm:grid-cols-3">
+      {proposedSteps.map((step, index) => (
+        <li class="flex min-h-20 items-center gap-3 rounded-xl border border-line bg-[#faf9fd] p-3 text-sm font-semibold text-ink">
+          <span class="shrink-0 text-xs font-bold text-pink">{String(index + 1).padStart(2, "0")}</span>
+          <span>{step}</span>
+        </li>
+      ))}
+    </ol>
+    <p class="mt-4 text-sm leading-relaxed text-ink-soft"><span class="hidden sm:inline">Flow reads left to right, then down. </span><span class="sm:hidden">Flow reads top to bottom. </span>Key Vault, private networking, access controls, and Azure Monitor would support the service before use with real documents.</p>
+  </figure>
+</div>

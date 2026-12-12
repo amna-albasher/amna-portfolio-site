@@ -1,0 +1,72 @@
+---
+title: "AI-Powered Document Intelligence & Compliance"
+category: "AI ENGINEERING / DOCUMENT INTELLIGENCE"
+summary: "A local document intelligence system for fictional onboarding records, combining OCR, schema-constrained extraction, hybrid search, customer ID review, and transparent compliance checks."
+cardSummary: "OCR, structured extraction, hybrid search, and human-reviewed compliance checks for fictional onboarding documents."
+description: "An independent AI engineering project using synthetic documents to demonstrate OCR, local LLM extraction, hybrid retrieval, validation, and human-reviewed compliance checks."
+tech: ["Python", "LLM", "Hybrid Search", "OCR", "Ollama", "SQLite FTS5", "Streamlit"]
+accent: "#0F766E"
+order: -0.5
+filters: ["AI"]
+coverImage: "/images/document-intelligence-overview.png"
+heroImage: "/images/document-intelligence-overview.png"
+heroImageAlt: "Document intelligence overview with fictional document and customer review records"
+role: >-
+  This is an independent AI engineering project built and evaluated with fictional documents and customer records. I implemented the local ingestion, extraction, search, review, and rule-checking workflow. The Azure design below is a proposed enterprise extension, not a deployed part of this application.
+problem:
+  - "A document reviewer has to read mixed PDF and image files, identify the document type, capture customer details, locate related records, and check whether a customer packet is complete. Those steps are slow to repeat and easy to mis-associate when an OCR character is wrong."
+  - "The engineering problem was to make those steps searchable and reviewable without treating model output as unquestioned truth. The demonstration uses synthetic records and demo rules; it does not establish real-world regulatory compliance."
+approach:
+  - "The Streamlit application accepts PNG, JPG, and PDF files. It checks file type and content, detects duplicate names and SHA-256 hashes, stages uploads, and reads native PDF text with PyMuPDF or image text with Tesseract. Mixed PDF pages combine native text with OCR from image regions."
+  - "Explicit title matching identifies known document categories. Account Opening Form and Trade License use dedicated schemas and extraction instructions; KYC, Passport, and Emirates ID use the shared schema. A local Qwen2.5 3B model extracts fields into constrained JSON, with Unknown available when the type is unclear. Pydantic validates the result, while explicit normalization handles dates and selected labeled fields."
+  - "Before a document is associated with a customer, the workflow compares the extracted customer ID with OCR evidence and known IDs. Missing, mismatched, or visually confusable IDs are sent to manual review. Reviewed corrections are recorded in an audit table."
+  - "Validated records are saved in SQLite and indexed for exact lookup, FTS5 keyword search, and local embedding search. The explorer offers keyword, semantic, and hybrid modes, then shows the original document beside extracted or reviewed fields and the demo compliance result."
+walkthroughHeading: "Application Walkthrough"
+dashboardWalkthrough:
+  - title: "Hybrid Retrieval"
+    description: "The explorer supports exact customer lookup, SQLite FTS5 keyword search, embedding-based semantic search, and a hybrid mode that merges keyword and semantic rankings with reciprocal rank fusion. This query places the relevant KYC form first among ten local documents."
+    placeholder: ""
+    image: "/images/document-intelligence-hybrid-search.png"
+    imageAlt: "Hybrid search in the local app ranking fictional onboarding documents by reciprocal rank fusion"
+    imageCaption: "Actual hybrid search result for a natural-language question over synthetic documents."
+  - title: "Source Document and Extracted Fields"
+    description: "The review workspace keeps the source image and structured fields visible together. A reviewer can inspect the underlying text and distinguish AI-extracted information from human-reviewed corrections."
+    placeholder: ""
+    image: "/images/document-intelligence-document-review.png"
+    imageAlt: "Fictional passport image beside its extracted fields in the document review workspace"
+    imageCaption: "The original fictional document remains visible beside the extracted values."
+  - title: "Compliance Review"
+    description: "Demo rules check required document types, expiry dates, and missing expiry information. The application shows each check and explicitly leaves the final decision to a human reviewer."
+    placeholder: ""
+    image: "/images/document-intelligence-compliance-review.png"
+    imageAlt: "Document intelligence compliance review showing required documents, validity, and expiry checks"
+    imageCaption: "Rule-level results in the actual review interface; these are demo checks."
+technicalImplementation:
+  - "Ingestion and OCR: PyMuPDF reads text-based PDFs, Tesseract reads images and scanned content, and mixed pages are processed by combining native text with OCR regions in reading order. File checks and duplicate detection run before persistence."
+  - "Classification and extraction: explicit title matching identifies known types; Ollama serves Qwen2.5 3B locally at temperature zero for field extraction. Account Opening Form and Trade License use dedicated schemas and instructions, while the other named types use the shared schema. Pydantic rejects unexpected fields and validates types. Date and labeled-field postprocessing handles common OCR and model errors."
+  - "Identity safeguards: the extracted customer ID is compared with OCR candidates and existing customer IDs. Ambiguous or mismatched evidence is held for manual confirmation rather than silently attached to a customer. The database records reviewed corrections."
+  - "Search: SQLite FTS5 handles keyword retrieval; nomic-embed-text supplies local document and query embeddings for semantic similarity. Hybrid search combines both rankings with reciprocal rank fusion (k=60). If embeddings are unavailable, the UI falls back to keyword search."
+  - "Compliance: local rule code checks the required packet for individual or business customers, missing documents, expired documents, and absent expiry dates. The output is a review aid, with a human reviewer responsible for the final decision."
+keyDecisions:
+  - "Keep the model local: OCR, Qwen extraction, and embeddings run on the local machine for the demo. This makes the workflow inspectable without claiming a hosted enterprise deployment."
+  - "Treat identity matching as a gate: a confusable character in a customer ID can attach a document to the wrong packet. The workflow asks for human confirmation when the evidence is ambiguous."
+  - "Preserve the source next to the result: reviewers can compare original images, OCR text, extracted fields, and corrected values before accepting a conclusion."
+  - "Separate search strategies: exact and keyword retrieval are useful for IDs and labels; semantic search helps with paraphrased requests; reciprocal rank fusion combines their rankings."
+architecture: "The implemented system is a local Streamlit and Python workflow using PyMuPDF, Tesseract, Ollama, Pydantic, and SQLite. The second diagram is a proposed Azure architecture for a future enterprise version; no Azure service is deployed in this project."
+results:
+  - "The current local unit suite covers extraction, identity verification, search, upload, and compliance logic."
+  - "The nine-document, ten-query synthetic retrieval benchmark reached Hybrid Search Hit@3 of 1.0. Keyword Hit@1 was 0.4 and semantic Hit@1 was 0.6; the hybrid result above is a small local benchmark, not a production accuracy claim."
+  - "The four-document extraction evaluation tests title-based categories and expected fields. This set is too small to generalize to unseen document populations."
+  - "A saved five-case synthetic compliance benchmark recorded 22/25 correct findings and all findings in 4/5 cases before human review. One OCR-confusable customer ID was withheld for review; a simulated correct approval then produced 25/25 findings and 5/5 whole cases. Human review time was not measured."
+  - "The demonstration includes no measured business time savings, production usage, or claim of regulatory certification."
+resultMetrics:
+  - { value: "37/37", label: "Unit tests passed", detail: "Current local suite" }
+  - { value: "54/54", label: "Expected fields correct", detail: "4 fictional documents" }
+  - { value: "4/4", label: "Document categories identified", detail: "Title-based categories" }
+  - { value: "80%", label: "Hybrid Search Hit@1", detail: "10 synthetic queries" }
+terminalCommand: "review fictional documents"
+terminalLines: ["OCR + extraction complete", "search index ready", "human review required when ID is ambiguous"]
+draft: false
+---
+
+The important boundary in this project is the review gate. The model can help a person find and structure evidence, but an uncertain customer ID or incomplete packet stays visible as a review item. Before handling real documents, the proposed enterprise architecture would also need access control, secure storage, monitoring, and validation against a representative, approved dataset.
